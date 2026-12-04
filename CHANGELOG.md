@@ -1,5 +1,25 @@
 # Changelog
 
+## 3.0.0
+
+A redesign of every screen and a much faster player search. Your settings carry over automatically.
+
+### New
+
+- **New look.** Settings, player search and the lookup popup now look like Minecraft's own screens, with vanilla buttons and text boxes that follow your resource pack.
+- **Instant player search.** Results start loading while you type, so they are usually there the moment you press Enter, and every tier list appears at once instead of one by one.
+- **Faster everywhere.** Lookups reuse open connections (HTTP/2 on Fabric), tiers are cached on disk between sessions, and repeat lookups are instant.
+- **Tier Tests first.** Tier Tests and Tier Tests Legacy are listed before the other tier lists.
+- The lookup popup uses the same tier colors as nametags, and shows each list's logo, including MCPVP's.
+- Recently searched players can be opened again with one click.
+- New mod icon.
+
+### Fixed
+
+- The Discord button now opens tiertests.com/discord.
+- Opening player search right after starting the game could load each tier list's gamemodes twice before showing anything.
+- Searches no longer fail for a while after Mojang's name lookup is rate limited.
+
 ## 2.0.0
 
 A rewrite of the whole mod. Your settings carry over automatically.

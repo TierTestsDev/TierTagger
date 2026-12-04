@@ -17,6 +17,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Lists that share the MCTiers profile format: rankings keyed by gamemode with numeric tier, position,
@@ -26,23 +27,27 @@ public final class V2TierList extends TierList {
     private final String profileUrl;
     private final String modesUrl;
     private final List<GameMode> fixedModes;
+    private final String warmUpUrl;
 
     private V2TierList(String id, String name, char logo, Http http, String profileUrl, String modesUrl,
-                       List<GameMode> fixedModes) {
+                       List<GameMode> fixedModes, String warmUpUrl) {
         super(id, name, logo, http);
         this.profileUrl = profileUrl;
         this.modesUrl = modesUrl;
         this.fixedModes = fixedModes;
+        this.warmUpUrl = warmUpUrl;
     }
 
     public static V2TierList mcTiers(Http http) {
         return new V2TierList("mctiers", "MCTiers", '', http,
-                "https://mctiers.net/api/v2/profile/%s", "https://mctiers.net/api/v2/mode/list", null);
+                "https://mctiers.net/api/v2/profile/%s", "https://mctiers.net/api/v2/mode/list", null,
+                "https://mctiers.net/api/v2/mode/list");
     }
 
     public static V2TierList subTiers(Http http) {
         return new V2TierList("subtiers", "SubTiers", '', http,
-                "https://subtiers.net/api/v2/profile/%s", "https://subtiers.net/api/v2/mode/list", null);
+                "https://subtiers.net/api/v2/profile/%s", "https://subtiers.net/api/v2/mode/list", null,
+                "https://subtiers.net/api/v2/mode/list");
     }
 
     /** PvPTiers has no lightweight mode list (its /tierlists response is ~120 KB of rules text), so it is fixed here. */
@@ -51,13 +56,24 @@ public final class V2TierList extends TierList {
                 new GameMode("sword", "Sword"), new GameMode("axe", "Axe"), new GameMode("mace", "Mace"),
                 new GameMode("uhc", "UHC"), new GameMode("pot", "Pot"), new GameMode("neth_pot", "Netherite Pot"),
                 new GameMode("smp", "SMP"), new GameMode("crystal", "Crystal"), new GameMode("elytra", "Elytra"));
-        return new V2TierList("pvptiers", "PvPTiers", '', http, "https://pvptiers.com/api/profile/%s", null, modes);
+        return new V2TierList("pvptiers", "PvPTiers", '', http, "https://pvptiers.com/api/profile/%s", null, modes,
+                "https://pvptiers.com/api/profile/00000000000000000000000000000000");
+    }
+
+    @Override
+    protected String warmUpUrl() {
+        return warmUpUrl;
+    }
+
+    @Override
+    protected boolean hasRemoteModes() {
+        return fixedModes == null;
     }
 
     @Override
     protected List<GameMode> fetchModes() throws IOException {
         if (fixedModes != null) return fixedModes;
-        Http.Response response = http.get(modesUrl);
+        Http.Response response = http.getConditional(modesUrl);
         if (!response.ok()) throw new IOException("HTTP " + response.code());
         List<GameMode> modes = new ArrayList<GameMode>();
         for (Map.Entry<String, JsonElement> entry : Json.parseObject(response.body()).entrySet()) {
@@ -69,9 +85,10 @@ public final class V2TierList extends TierList {
 
     @Override
     public PlayerProfile fetchProfile(UUID uuid, String name) throws IOException {
-        loadModes();
+        CompletableFuture<Boolean> modesReady = loadModesAsync();
         Http.Response response = http.get(String.format(profileUrl, Strings.undashed(uuid)));
         if (response.notFound()) return null;
+        awaitModes(modesReady);
         if (!response.ok()) throw new IOException("HTTP " + response.code());
         return parseProfile(uuid, Json.parseObject(response.body()));
     }

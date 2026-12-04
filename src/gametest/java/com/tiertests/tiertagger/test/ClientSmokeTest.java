@@ -58,6 +58,17 @@ public final class ClientSmokeTest implements FabricClientGameTest {
             context.runOnClient(minecraft -> LookupHud.lookup(UUID.fromString(SAMPLES_RAW[0][1]), SAMPLES_RAW[0][0]));
             context.waitTicks(20 * 3);
             context.takeScreenshot("tiertag-lookup");
+
+            context.runOnClient(minecraft -> {
+                TierTagger.get().config().primary.list = "mctiers";
+                LookupHud.lookup(UUID.fromString(SAMPLES_RAW[0][1]), SAMPLES_RAW[0][0]);
+            });
+            context.waitTicks(20 * 2);
+            context.takeScreenshot("tiertag-lookup-mctiers");
+
+            context.setScreen(() -> new SearchScreen(null));
+            context.waitTicks(10);
+            context.takeScreenshot("tiertag-search-idle");
         }
     }
 

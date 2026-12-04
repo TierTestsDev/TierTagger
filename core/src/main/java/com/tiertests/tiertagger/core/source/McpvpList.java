@@ -14,7 +14,9 @@ import com.tiertests.tiertagger.core.net.Json;
 
 import java.io.IOException;
 import java.net.URLEncoder;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -49,28 +51,32 @@ public final class McpvpList extends TierList {
     }
 
     @Override
+    protected String warmUpUrl() {
+        return "https://www.mcpvp.com/robots.txt";
+    }
+
+    @Override
     public PlayerProfile fetchProfile(UUID uuid, String name) throws IOException {
-        if (!Strings.isValidUsername(name)) return null;
+        return matchByName(searchByName(name), uuid, name);
+    }
+
+    @Override
+    public List<PlayerProfile> searchByName(String name) throws IOException {
+        if (!Strings.isValidUsername(name)) return Collections.emptyList();
         loadModes();
         Http.Response response = http.get(SEARCH + URLEncoder.encode(name, "UTF-8"));
-        if (response.notFound()) return null;
+        if (response.notFound()) return Collections.emptyList();
         if (!response.ok()) throw new IOException("HTTP " + response.code());
 
         JsonArray players = Json.array(Json.parseObject(response.body()), "players");
-        JsonObject match = players == null ? null : findPlayer(players, uuid, name);
-        return match == null ? null : parsePlayer(uuid, match);
-    }
-
-    private static JsonObject findPlayer(JsonArray players, UUID uuid, String name) {
-        JsonObject byName = null;
+        if (players == null) return Collections.emptyList();
+        List<PlayerProfile> found = new ArrayList<PlayerProfile>(players.size());
         for (JsonElement element : players) {
             if (!element.isJsonObject()) continue;
             JsonObject player = element.getAsJsonObject();
-            UUID id = Strings.parseUuid(Json.string(player, "uuid"));
-            if (uuid != null && uuid.equals(id)) return player;
-            if (byName == null && name.equalsIgnoreCase(Json.string(player, "name"))) byName = player;
+            found.add(parsePlayer(Strings.parseUuid(Json.string(player, "uuid")), player));
         }
-        return uuid == null ? byName : null;
+        return found;
     }
 
     PlayerProfile parsePlayer(UUID uuid, JsonObject player) {

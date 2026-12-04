@@ -16,10 +16,12 @@ import com.tiertests.tiertagger.core.net.Json;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -30,6 +32,7 @@ public final class TierTestsList extends TierList {
     public static final String HOST = "api.tiertests.com";
     private static final String BASE = "https://" + HOST + "/v1";
     private static final long PEAK_TTL_MS = 30 * 60_000L;
+    private static final int MAX_CACHED_PEAKS = 2000;
 
     public enum Edition {
         MODERN("tiertests", "Tier Tests", "modern", "MODERN", "rankModern"),
@@ -67,8 +70,18 @@ public final class TierTestsList extends TierList {
     }
 
     @Override
+    protected String warmUpUrl() {
+        return BASE + "/gamemodes/" + edition.path;
+    }
+
+    @Override
+    protected boolean hasRemoteModes() {
+        return true;
+    }
+
+    @Override
     protected List<GameMode> fetchModes() throws IOException {
-        Http.Response response = http.get(BASE + "/gamemodes/" + edition.path);
+        Http.Response response = http.getConditional(BASE + "/gamemodes/" + edition.path);
         if (!response.ok()) throw new IOException("HTTP " + response.code());
         JsonArray data = Json.array(Json.parseObject(response.body()), "data");
         List<GameMode> modes = new ArrayList<GameMode>();
@@ -87,9 +100,10 @@ public final class TierTestsList extends TierList {
 
     @Override
     public PlayerProfile fetchProfile(UUID uuid, String name) throws IOException {
-        loadModes();
+        CompletableFuture<Boolean> modesReady = loadModesAsync();
         Http.Response response = http.get(BASE + "/tiers/current/all?minecraftUuid=" + uuid + "&version=" + edition.version);
         if (response.notFound()) return null;
+        awaitModes(modesReady);
         if (!response.ok()) throw new IOException("HTTP " + response.code());
 
         JsonObject root = Json.parseObject(response.body());
@@ -153,6 +167,32 @@ public final class TierTestsList extends TierList {
         return peak;
     }
 
+    @Override
+    public void prune() {
+        long now = System.currentTimeMillis();
+        Iterator<Map.Entry<String, CachedPeak>> it = peaks.entrySet().iterator();
+        while (it.hasNext()) {
+            if (now > it.next().getValue().expiresAt) it.remove();
+        }
+        if (peaks.size() > MAX_CACHED_PEAKS) {
+            int toDrop = peaks.size() - MAX_CACHED_PEAKS;
+            Iterator<String> keys = peaks.keySet().iterator();
+            while (keys.hasNext() && toDrop > 0) {
+                keys.next();
+                keys.remove();
+                toDrop--;
+            }
+        }
+    }
+
+    int cachedPeakCount() {
+        return peaks.size();
+    }
+
+    void putCachedPeakForTest(String accountId, String modeId, Tier tier, long expiresAt) {
+        peaks.put(accountId + '/' + modeId, new CachedPeak(tier, expiresAt));
+    }
+
     private Tier cachedPeak(String accountId, GameMode mode) {
         if (accountId == null) return null;
         CachedPeak cached = peaks.get(accountId + '/' + mode.id());
@@ -171,10 +211,15 @@ public final class TierTestsList extends TierList {
 
     private static final class CachedPeak {
         final Tier tier;
-        final long expiresAt = System.currentTimeMillis() + PEAK_TTL_MS;
+        final long expiresAt;
 
         CachedPeak(Tier tier) {
+            this(tier, System.currentTimeMillis() + PEAK_TTL_MS);
+        }
+
+        CachedPeak(Tier tier, long expiresAt) {
             this.tier = tier;
+            this.expiresAt = expiresAt;
         }
 
         boolean expired() {

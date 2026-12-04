@@ -17,10 +17,22 @@ class VersionsTest {
     }
 
     @Test
-    void trustsOnlyDiscordInvites() {
+    void trustsOnlyDiscordAndTierTestsLinks() {
         assertTrue(TierTagger.isTrustedInvite("https://discord.gg/tests"));
+        assertTrue(TierTagger.isTrustedInvite("https://tiertests.com/discord"));
+        assertTrue(TierTagger.isTrustedInvite("https://www.tiertests.com/discord"));
         assertFalse(TierTagger.isTrustedInvite("http://discord.gg/tests"));
+        assertFalse(TierTagger.isTrustedInvite("http://tiertests.com/discord"));
         assertFalse(TierTagger.isTrustedInvite("https://discord.gg.evil.com/x"));
+        assertFalse(TierTagger.isTrustedInvite("https://tiertests.com.evil.com/discord"));
+        assertFalse(TierTagger.isTrustedInvite("https://eviltiertests.com/discord"));
+        assertFalse(TierTagger.isTrustedInvite("https://user@evil.com@tiertests.com/discord"));
         assertFalse(TierTagger.isTrustedInvite(null));
+    }
+
+    @Test
+    void discordButtonOpensTierTestsDiscord() {
+        assertEquals("https://tiertests.com/discord", TierTagger.DISCORD_URL);
+        assertTrue(TierTagger.isTrustedInvite(TierTagger.DISCORD_URL));
     }
 }

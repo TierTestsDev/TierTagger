@@ -12,11 +12,17 @@ public final class LookupResult {
     private final UUID uuid;
     private final String name;
     private final Map<TierList, PlayerProfile> profiles;
+    private final boolean complete;
 
     LookupResult(UUID uuid, String name, Map<TierList, PlayerProfile> profiles) {
+        this(uuid, name, profiles, true);
+    }
+
+    LookupResult(UUID uuid, String name, Map<TierList, PlayerProfile> profiles, boolean complete) {
         this.uuid = uuid;
         this.name = name;
         this.profiles = Collections.unmodifiableMap(profiles);
+        this.complete = complete;
     }
 
     public UUID uuid() {
@@ -38,5 +44,10 @@ public final class LookupResult {
     /** First list with data, which is the preferred one when the caller put it first. */
     public Map.Entry<TierList, PlayerProfile> first() {
         return profiles.isEmpty() ? null : profiles.entrySet().iterator().next();
+    }
+
+    /** True once all tier lists and peak hydrations for this lookup/search have finished. */
+    public boolean isComplete() {
+        return complete;
     }
 }

@@ -3,6 +3,8 @@ package com.tiertests.tiertagger.forge.gui;
 import com.tiertests.tiertagger.core.Settings;
 import com.tiertests.tiertagger.core.TierTagger;
 import com.tiertests.tiertagger.core.text.Tag;
+import com.tiertests.tiertagger.core.ui.Palette;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiConfirmOpenLink;
 import net.minecraft.client.gui.GuiScreen;
@@ -14,12 +16,17 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Settings in the style of the vanilla 1.8.9 option screens, with a preview of your own nametag. */
+/** Vanilla styled settings screen for Forge 1.8.9, with a live preview of your own nametag. */
 public final class LegacyConfigScreen extends GuiScreen implements GuiYesNoCallback {
     private static final int SEARCH = 100;
     private static final int DONE = 101;
     private static final int UPDATE = 102;
     private static final int DISCORD = 103;
+
+    private static final int HEADER_H = 28;
+    private static final int FOOTER_H = 34;
+    private static final int GRID_TOP = 42;
+    private static final int CARD_W = 310;
 
     private final GuiScreen parent;
     private final TierTagger tagger = TierTagger.get();
@@ -34,16 +41,58 @@ public final class LegacyConfigScreen extends GuiScreen implements GuiYesNoCallb
     }
 
     private static final class Option {
-        final GuiButton button;
+        final StoneButton button;
         final String label;
         final Value value;
         final Runnable action;
 
-        Option(GuiButton button, String label, Value value, Runnable action) {
+        Option(StoneButton button, String label, Value value, Runnable action) {
             this.button = button;
             this.label = label;
             this.value = value;
             this.action = action;
+        }
+    }
+
+    /** A vanilla widgets.png button; option buttons read "Label: Value" in the button text color, like Options. */
+    private static final class StoneButton extends GuiButton {
+        private final int style;
+        private String label;
+        private String valueText;
+
+        StoneButton(int id, int x, int y, int w, int h, String text, int style) {
+            super(id, x, y, w, h, text);
+            this.style = style;
+        }
+
+        void setOption(String label, String valueText) {
+            this.label = label;
+            this.valueText = valueText;
+            this.displayString = label + ": " + valueText;
+        }
+
+        @Override
+        public void drawButton(Minecraft mc, int mouseX, int mouseY) {
+            if (!visible) return;
+            hovered = mouseX >= xPosition && mouseY >= yPosition
+                    && mouseX < xPosition + width && mouseY < yPosition + height;
+            Draw.stoneButton(xPosition, yPosition, width, height, hovered, enabled);
+            int textY = yPosition + (height - 8) / 2;
+            int base = Draw.buttonTextColor(hovered, enabled);
+            if (label != null) {
+                int valColor = base;
+                String prefix = label + ": ";
+                int valW = Draw.width(valueText);
+                String shownPrefix = Draw.trim(label, Math.max(8, width - 8 - valW - Draw.width(": "))) + ": ";
+                if (Draw.width(prefix) + valW <= width - 8) shownPrefix = prefix;
+                int totalW = Draw.width(shownPrefix) + valW;
+                int tx = xPosition + (width - totalW) / 2;
+                Draw.text(shownPrefix, tx, textY, base);
+                Draw.text(valueText, tx + Draw.width(shownPrefix), textY, valColor);
+            } else {
+                int color = enabled && style == Draw.BTN_GOLD ? (hovered ? Palette.YELLOW : Palette.GOLD) : base;
+                Draw.centered(Draw.trim(displayString, width - 6), xPosition + width / 2, textY, color);
+            }
         }
     }
 
@@ -74,30 +123,32 @@ public final class LegacyConfigScreen extends GuiScreen implements GuiYesNoCallb
         add("Tab List", new Value() { public String get() { return onOff(settings.tabOn()); } },
                 new Runnable() { public void run() { settings.toggleTab(); } });
 
-        int footerY = height - 28;
-        buttonList.add(new GuiButton(SEARCH, width / 2 - 155, footerY, 150, 20, "Search Player"));
-        buttonList.add(new GuiButton(DONE, width / 2 + 5, footerY, 150, 20, "Done"));
-        buttonList.add(new GuiButton(DISCORD, width - 54, footerY, 50, 20, "Discord"));
+        int footerY = height - FOOTER_H + 7;
+        buttonList.add(new StoneButton(SEARCH, width / 2 - 155, footerY, 150, 20, "Search Player", Draw.BTN_DEFAULT));
+        buttonList.add(new StoneButton(DONE, width / 2 + 5, footerY, 150, 20, "Done", Draw.BTN_DEFAULT));
+        buttonList.add(new StoneButton(DISCORD, width - 58, footerY, 50, 20, "Discord", Draw.BTN_DEFAULT));
         String update = tagger.availableUpdate();
-        if (update != null) buttonList.add(new GuiButton(UPDATE, width - 104, 6, 100, 20, "§eUpdate to " + update));
+        if (update != null) {
+            buttonList.add(new StoneButton(UPDATE, width - 108, 4, 100, 20, "Update " + update, Draw.BTN_GOLD));
+        }
 
         Option last = options.get(options.size() - 1);
-        previewTop = last.button.yPosition + 30;
-        previewBottom = footerY - 6;
+        previewTop = last.button.yPosition + 20 + 10;
+        previewBottom = height - FOOTER_H - 8;
         updateLabels();
     }
 
     private void add(String label, Value value, Runnable action) {
         int index = options.size();
         int x = index % 2 == 0 ? width / 2 - 155 : width / 2 + 5;
-        int y = 32 + 24 * (index / 2);
-        GuiButton button = new GuiButton(index, x, y, 150, 20, "");
+        int y = GRID_TOP + 24 * (index / 2);
+        StoneButton button = new StoneButton(index, x, y, 150, 20, "", Draw.BTN_DEFAULT);
         buttonList.add(button);
         options.add(new Option(button, label, value, action));
     }
 
     private void updateLabels() {
-        for (Option option : options) option.button.displayString = option.label + ": " + option.value.get();
+        for (Option option : options) option.button.setOption(option.label, option.value.get());
         options.get(3).button.enabled = settings.secondaryEnabled();
     }
 
@@ -142,25 +193,38 @@ public final class LegacyConfigScreen extends GuiScreen implements GuiYesNoCallb
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawDefaultBackground();
-        Draw.centered("Tier Tagger", width / 2, 15, Draw.TEXT);
+
+        Draw.centered("Tier Tagger", width / 2, 10, Palette.TEXT);
+
+        drawPreview(width / 2 - CARD_W / 2);
         super.drawScreen(mouseX, mouseY, partialTicks);
-        drawPreview();
     }
 
-    /** Your own nametag on your skin, so changes show up right away. */
-    private void drawPreview() {
-        if (mc.thePlayer == null || previewBottom - previewTop < 12) return;
+    /** Your own nametag on your skin inside a flat card, so changes show up right away. */
+    private void drawPreview(int cardX) {
+        int cardH = previewBottom - previewTop;
+        if (mc.thePlayer == null || cardH < 20) return;
+
+        Draw.panel(cardX, previewTop, CARD_W, cardH);
+
         String name = mc.thePlayer.getName();
         Tag tag = tagger.tag(mc.thePlayer.getUniqueID(), name, false);
-        String text = tag != null ? tag.decorateLegacy(name)
-                : tagger.store().entry(tagger.primaryList(), mc.thePlayer.getUniqueID(), name).isResolved()
-                ? name : "§7Loading...";
-        int bodyH = Math.min(96, previewBottom - previewTop - 12) & ~1;
-        int tagY = bodyH >= 32 ? previewTop : previewTop + (previewBottom - previewTop - 10) / 2;
+        boolean resolved = tagger.store().entry(tagger.primaryList(), mc.thePlayer.getUniqueID(), name).isResolved();
+        String text = tag != null ? tag.decorateLegacy(name) : resolved ? name : "Loading...";
+        int textColor = tag == null && !resolved ? Palette.TEXT_GRAY : Palette.TEXT;
+
+        int innerTop = previewTop + 6;
+        int innerH = cardH - 12;
+        int bodyH = Math.min(88, innerH - 16) & ~1;
+        int tagY = bodyH >= 32 ? innerTop + 2 : previewTop + (cardH - 8) / 2;
         int textW = Draw.width(text);
-        Draw.rect(width / 2 - textW / 2 - 2, tagY - 1, textW + 4, 10, 0x40000000);
-        Draw.text(text, width / 2 - textW / 2, tagY, Draw.TEXT, false);
-        if (bodyH >= 32) Draw.body(mc.thePlayer.getUniqueID(), name, width / 2 - bodyH / 4, tagY + 12, bodyH / 2, bodyH);
+        // Same box and unshadowed text as the real nametag in the world.
+        Draw.rect(width / 2 - textW / 2 - 1, tagY - 1, textW + 2, 10, Draw.NAMETAG_BG);
+        Draw.text(text, width / 2 - textW / 2, tagY, textColor, false);
+
+        if (bodyH >= 32) {
+            Draw.body(mc.thePlayer.getUniqueID(), name, width / 2 - bodyH / 4, tagY + 13, bodyH / 2, bodyH);
+        }
     }
 
     @Override

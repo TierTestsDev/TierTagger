@@ -3,10 +3,12 @@ package com.tiertests.tiertagger;
 import com.tiertests.tiertagger.core.Log;
 import com.tiertests.tiertagger.core.Platform;
 import com.tiertests.tiertagger.core.TierTagger;
+import com.tiertests.tiertagger.core.net.Http;
 import com.tiertests.tiertagger.gui.BaseScreen;
 import com.tiertests.tiertagger.gui.ConfigScreen;
 import com.tiertests.tiertagger.gui.LookupHud;
 import com.tiertests.tiertagger.gui.Skins;
+import com.tiertests.tiertagger.net.HttpClientTransport;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -59,7 +61,17 @@ public final class TierTaggerClient {
         configKey = config;
         lookupKey = lookup;
         lastHitKey = lastHitLookup;
+        installHttpTransport();
         TierTagger.start(platform);
+    }
+
+    /** Pooled HTTP/2 connections for every lookup; falls back to the Java 8 transport if the client cannot start. */
+    private static void installHttpTransport() {
+        try {
+            Http.setDefaultTransport(HttpClientTransport.create());
+        } catch (Throwable t) {
+            LOGGER.warn("Could not start the HTTP/2 client, using HttpURLConnection", t);
+        }
     }
 
     /** Opens a screen once the chat screen that ran a command has closed. */

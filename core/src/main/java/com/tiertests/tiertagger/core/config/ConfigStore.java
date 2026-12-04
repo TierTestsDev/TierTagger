@@ -47,7 +47,7 @@ public final class ConfigStore {
         return config;
     }
 
-    public void save(TaggerConfig config) {
+    public synchronized void save(TaggerConfig config) {
         try {
             Files.createDirectories(dir);
             Path file = dir.resolve(FILE_NAME);

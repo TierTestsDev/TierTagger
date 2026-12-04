@@ -53,6 +53,16 @@ public final class Json {
         }
     }
 
+    public static long longValue(JsonObject parent, String key, long fallback) {
+        JsonElement element = parent == null ? null : parent.get(key);
+        if (element == null || !element.isJsonPrimitive()) return fallback;
+        try {
+            return element.getAsLong();
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
+    }
+
     public static double number(JsonObject parent, String key, double fallback) {
         JsonElement element = parent == null ? null : parent.get(key);
         if (element == null || !element.isJsonPrimitive()) return fallback;
