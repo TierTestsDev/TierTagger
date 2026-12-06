@@ -55,12 +55,16 @@ class ConfigStoreTest {
         TaggerConfig config = store.load();
         assertEquals("tiertests_legacy", config.primary.list);
         config.layout = Layout.SUFFIX;
+        config.tierFormat = TierFormat.LETTER;
         store.save(config);
-        assertEquals(Layout.SUFFIX, store.load().layout);
+        TaggerConfig reloaded = store.load();
+        assertEquals(Layout.SUFFIX, reloaded.layout);
+        assertEquals(TierFormat.LETTER, reloaded.tierFormat);
 
-        Files.write(dir.resolve(ConfigStore.FILE_NAME), "{\"layout\":\"SIDEWAYS\",\"primary\":null}".getBytes(StandardCharsets.UTF_8));
+        Files.write(dir.resolve(ConfigStore.FILE_NAME), "{\"layout\":\"SIDEWAYS\",\"tierFormat\":\"NUMBERS\",\"primary\":null}".getBytes(StandardCharsets.UTF_8));
         TaggerConfig repaired = store.load();
         assertEquals(Layout.PREFIX, repaired.layout);
+        assertEquals(TierFormat.CODE, repaired.tierFormat);
         assertEquals("tiertests_legacy", repaired.primary.list);
         assertNull(repaired.primary.mode);
     }

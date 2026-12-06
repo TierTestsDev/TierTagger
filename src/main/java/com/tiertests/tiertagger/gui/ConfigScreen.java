@@ -63,6 +63,7 @@ public final class ConfigScreen extends BaseScreen {
     private static final String SECOND_MODE_OFF_TIP = "Pick a Secondary list first.";
     private static final String POSITION_TIP = "Where tiers go: before the name, after it, or one tag on each side. "
             + "Both Sides needs a Secondary list.";
+    private static final String FORMAT_TIP = "How tiers are written: HT1 / LT5 codes or S / F letter grades (for example HT3 as B-).";
 
     private final TierTagger tagger = TierTagger.get();
     private final Settings settings = tagger.settings();
@@ -108,8 +109,10 @@ public final class ConfigScreen extends BaseScreen {
                 settings::cycleSecondaryMode).tooltip(MODE_TIP));
 
         y = top + cardAH + 6 + FIRST_ROW;
-        add(new TierCycle(rowX, y, rowW, "Position", settings::layoutLabel, null, settings::cycleLayout)
+        add(new TierCycle(rowX, y, colW, "Position", settings::layoutLabel, null, settings::cycleLayout)
                 .tooltip(POSITION_TIP));
+        add(new TierCycle(col2X, y, col2W, "Tier Format", settings::tierFormatLabel, null, settings::cycleTierFormat)
+                .tooltip(FORMAT_TIP));
         y += ROW_PITCH + grow;
         add(new TierToggle(rowX, y, colW, "Icons", settings::iconsOn, settings::toggleIcons)
                 .tooltip("Gamemode icons next to tiers."));

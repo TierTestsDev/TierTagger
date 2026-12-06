@@ -8,6 +8,7 @@ import com.tiertests.tiertagger.core.model.GameMode;
 import com.tiertests.tiertagger.core.model.PlayerProfile;
 import com.tiertests.tiertagger.core.model.Ranking;
 import com.tiertests.tiertagger.core.model.Tier;
+import com.tiertests.tiertagger.core.model.TierFormat;
 import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
@@ -73,5 +74,18 @@ class TagBuilderTest {
         assertEquals("HT1", builder.slot(builder.pick(profile(SWORD, Tier.HT1), SWORD, DisplayMode.BEST, null), config).plain());
         config.icons = IconStyle.CLASSIC;
         assertEquals("⚔ HT1", builder.slot(builder.pick(profile(SWORD, Tier.HT1), SWORD, DisplayMode.BEST, null), config).plain());
+    }
+
+    @Test
+    void formatsTiersAsCodesOrLetters() {
+        TaggerConfig config = new TaggerConfig();
+        config.icons = IconStyle.NONE;
+        config.tierFormat = TierFormat.LETTER;
+
+        assertEquals("B-", builder.slot(builder.pick(profile(SWORD, Tier.HT3), SWORD, DisplayMode.SELECTED, null), config).plain());
+        assertEquals("B+", builder.slot(builder.pick(profile(SWORD, Tier.LT2), SWORD, DisplayMode.SELECTED, null), config).plain());
+        assertEquals("S", builder.slot(builder.pick(profile(SWORD, Tier.HT1), SWORD, DisplayMode.SELECTED, null), config).plain());
+        assertEquals("F", builder.slot(builder.pick(profile(SWORD, Tier.LT5), SWORD, DisplayMode.SELECTED, null), config).plain());
+        assertEquals("MT2", builder.slot(builder.pick(profile(SWORD, Tier.MT2), SWORD, DisplayMode.SELECTED, null), config).plain());
     }
 }

@@ -4,6 +4,7 @@ import com.tiertests.tiertagger.core.config.IconStyle;
 import com.tiertests.tiertagger.core.config.Layout;
 import com.tiertests.tiertagger.core.config.TaggerConfig;
 import com.tiertests.tiertagger.core.model.GameMode;
+import com.tiertests.tiertagger.core.model.TierFormat;
 import com.tiertests.tiertagger.core.source.TierList;
 
 import java.util.ArrayList;
@@ -54,6 +55,20 @@ public final class Settings {
         if (layout == Layout.SPLIT && !config().secondary.enabled) return;
         if (config().layout == layout) return;
         config().layout = layout;
+        tagger.configChanged();
+    }
+
+    public String tierFormatLabel() {
+        return config().tierFormat.label();
+    }
+
+    public TierFormat tierFormat() {
+        return config().tierFormat;
+    }
+
+    public void setTierFormat(TierFormat format) {
+        if (format == null || config().tierFormat == format) return;
+        config().tierFormat = format;
         tagger.configChanged();
     }
 
@@ -177,6 +192,18 @@ public final class Settings {
             }
         }
         config().layout = layout;
+        tagger.configChanged();
+    }
+
+    public void cycleTierFormat() {
+        cycleTierFormat(1);
+    }
+
+    public void cycleTierFormat(int dir) {
+        TierFormat[] values = TierFormat.values();
+        int delta = dir < 0 ? -1 : 1;
+        int index = config().tierFormat.ordinal();
+        config().tierFormat = values[((index + delta) % values.length + values.length) % values.length];
         tagger.configChanged();
     }
 

@@ -114,6 +114,8 @@ public final class LegacyConfigScreen extends GuiScreen implements GuiYesNoCallb
                 new Runnable() { public void run() { settings.cycleSecondaryMode(); } });
         add("Position", new Value() { public String get() { return settings.layoutLabel(); } },
                 new Runnable() { public void run() { settings.cycleLayout(); } });
+        add("Tier Format", new Value() { public String get() { return settings.tierFormatLabel(); } },
+                new Runnable() { public void run() { settings.cycleTierFormat(); } });
         add("Icons", new Value() { public String get() { return onOff(settings.iconsOn()); } },
                 new Runnable() { public void run() { settings.toggleIcons(); } });
         add("Region", new Value() { public String get() { return onOff(settings.regionOn()); } },

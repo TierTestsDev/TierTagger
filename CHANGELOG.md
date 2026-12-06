@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.1
+
+### New
+
+- Added a **Tier Format** setting (`HT1 / LT5` or `S / F` letter grades, such as `HT3` as `B-`) in Settings on Fabric, Forge 1.8.9, Ornithe 1.8.9, and OneConfig.
+
 ## 3.0.0
 
 A redesign of every screen and a much faster player search. Your settings carry over automatically.

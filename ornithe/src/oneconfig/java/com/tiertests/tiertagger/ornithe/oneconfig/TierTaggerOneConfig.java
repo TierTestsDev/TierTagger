@@ -4,6 +4,7 @@ import com.tiertests.tiertagger.core.TierTagger;
 import com.tiertests.tiertagger.core.config.IconStyle;
 import com.tiertests.tiertagger.core.config.Layout;
 import com.tiertests.tiertagger.core.config.TaggerConfig;
+import com.tiertests.tiertagger.core.model.TierFormat;
 import com.tiertests.tiertagger.ornithe.TierTaggerOrnithe;
 import com.tiertests.tiertagger.ornithe.gui.ConfigScreen;
 import com.tiertests.tiertagger.ornithe.gui.SearchScreen;
@@ -21,6 +22,7 @@ import org.polyfrost.oneconfig.api.config.v1.annotations.Switch;
  */
 public final class TierTaggerOneConfig extends Config {
     private static final Layout[] LAYOUTS = {Layout.PREFIX, Layout.SUFFIX, Layout.SPLIT};
+    private static final TierFormat[] FORMATS = {TierFormat.CODE, TierFormat.LETTER};
     private static TierTaggerOneConfig instance;
 
     @Button(title = "Tier List and Gamemodes", text = "Open", description = "Pick the tier lists and gamemodes your tags show.")
@@ -36,6 +38,10 @@ public final class TierTaggerOneConfig extends Config {
     @Dropdown(title = "Position", options = {"Before Name", "After Name", "Both Sides"},
             description = "Both Sides puts one tag on each side when a second tag is on.")
     public int position;
+
+    @Dropdown(title = "Tier Format", options = {"HT1 / LT5", "S / F"},
+            description = "How tiers are written: HT1 / LT5 codes or S / F letter grades (HT3 as B-).")
+    public int tierFormat;
 
     @Switch(title = "Icons", description = "Gamemode icons next to tiers.")
     public boolean icons = true;
@@ -69,6 +75,7 @@ public final class TierTaggerOneConfig extends Config {
         pull(true);
         TierTagger tagger = TierTagger.get();
         this.<Integer>watch("position", value -> tagger.config().layout = LAYOUTS[Math.max(0, Math.min(2, value))]);
+        this.<Integer>watch("tierFormat", value -> tagger.config().tierFormat = FORMATS[Math.max(0, Math.min(1, value))]);
         this.<Boolean>watch("icons", value -> tagger.config().icons = value ? IconStyle.PIXEL : IconStyle.NONE);
         this.<Boolean>watch("region", value -> tagger.config().showRegion = value);
         this.<Boolean>watch("badge", value -> tagger.config().showBadge = value);
@@ -93,12 +100,14 @@ public final class TierTaggerOneConfig extends Config {
         if (tagger == null) return;
         TaggerConfig config = tagger.config();
         int layout = config.layout == Layout.SUFFIX ? 1 : config.layout == Layout.SPLIT ? 2 : 0;
+        int format = config.tierFormat == TierFormat.LETTER ? 1 : 0;
         boolean iconsOn = config.icons != IconStyle.NONE;
-        if (!force && layout == position && iconsOn == icons && config.showRegion == region
+        if (!force && layout == position && format == tierFormat && iconsOn == icons && config.showRegion == region
                 && config.showBadge == badge && config.showInTab == tabList) {
             return;
         }
         set("position", layout);
+        set("tierFormat", format);
         set("icons", iconsOn);
         set("region", config.showRegion);
         set("badge", config.showBadge);
