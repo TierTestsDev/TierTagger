@@ -131,7 +131,7 @@ public final class SearchScreen extends BaseScreen {
         add(new TierButton((width - DONE_W) / 2, doneY, DONE_W, BUTTON_H, "Done", TierButton.Style.PRIMARY,
                 this::onClose));
         retry = add(new TierButton(0, 0, 48, 20, "Retry", TierButton.Style.SECONDARY, this::search));
-        retry.visible = false;
+        retry.setShown(false);
         setInitialFocus(field.box());
         tagger.warmUp();
         if (searchOnOpen) {
@@ -331,7 +331,7 @@ public final class SearchScreen extends BaseScreen {
         int w = Math.min(PROBLEM_W, width - 16);
         int x = (width - w) / 2;
         int y = TOP + Math.max(0, (contentBottom() - TOP - PROBLEM_H) / 2);
-        retry.visible = problem == Problem.NETWORK;
+        retry.setShown(problem == Problem.NETWORK);
         retry.setX(x + w - retry.getWidth() - 10);
         retry.setY(y + (PROBLEM_H - retry.getHeight()) / 2);
         if (problem != Problem.NONE) drawProblem(gfx, x, y, w);

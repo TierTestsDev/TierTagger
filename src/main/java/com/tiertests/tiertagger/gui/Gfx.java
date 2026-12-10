@@ -16,7 +16,9 @@ import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //?} else
 /*import net.minecraft.client.gui.GuiGraphics;*/
-//? if >=1.21.6 {
+//? if >=26.4 {
+/*import net.minecraft.client.gui.GuiPipeline;
+*///?} else if >=1.21.6 {
 import net.minecraft.client.renderer.RenderPipelines;
 //?} else if >=1.21.2
 /*import net.minecraft.client.renderer.RenderType;*/
@@ -49,6 +51,10 @@ public final class Gfx {
     public static final Identifier TAB_SELECTED = vanilla("widget/tab_selected");
     public static final Identifier TAB_HIGHLIGHTED = vanilla("widget/tab_highlighted");
     public static final Identifier TAB_SELECTED_HIGHLIGHTED = vanilla("widget/tab_selected_highlighted");
+
+    // Screen made its own in-world separator ids private in 26.4.
+    private static final Identifier INWORLD_HEADER_SEPARATOR = vanilla("textures/gui/inworld_header_separator.png");
+    private static final Identifier INWORLD_FOOTER_SEPARATOR = vanilla("textures/gui/inworld_footer_separator.png");
 
     /** Look of a vanilla control. */
     public enum State {
@@ -330,7 +336,9 @@ public final class Gfx {
     /** Draws a region of a texture; {@code tint} multiplies the texture colors (0xFFFFFFFF for none). */
     public void texture(Identifier id, int x, int y, int w, int h, float u, float v, int regionW, int regionH,
                         int textureW, int textureH, int tint) {
-        //? if >=1.21.6 {
+        //? if >=26.4 {
+        /*g.blit(GuiPipeline.TEXTURED, id, x, y, u, v, w, h, regionW, regionH, textureW, textureH, tint);
+        *///?} else if >=1.21.6 {
         g.blit(RenderPipelines.GUI_TEXTURED, id, x, y, u, v, w, h, regionW, regionH, textureW, textureH, tint);
         //?} else if >=1.21.2 {
         /*g.blit(RenderType::guiTextured, id, x, y, u, v, w, h, regionW, regionH, textureW, textureH, tint);
@@ -350,7 +358,9 @@ public final class Gfx {
     /** Draws a GUI sprite multiplied by {@code tint} (ARGB, alpha included). */
     public void sprite(Identifier id, int x, int y, int w, int h, int tint) {
         if (w <= 0 || h <= 0) return;
-        //? if >=1.21.6 {
+        //? if >=26.4 {
+        /*g.blitSprite(GuiPipeline.TEXTURED, id, x, y, w, h, tint);
+        *///?} else if >=1.21.6 {
         g.blitSprite(RenderPipelines.GUI_TEXTURED, id, x, y, w, h, tint);
         //?} else if >=1.21.2 {
         /*g.blitSprite(RenderType::guiTextured, id, x, y, w, h, tint);
@@ -410,12 +420,12 @@ public final class Gfx {
      * tiled across {@code w} with its top row at {@code y}. Uses the in-world variant when a world is loaded.
      */
     public void headerSeparator(int x, int y, int w) {
-        separator(inWorld() ? Screen.INWORLD_HEADER_SEPARATOR : Screen.HEADER_SEPARATOR, x, y, w);
+        separator(inWorld() ? INWORLD_HEADER_SEPARATOR : Screen.HEADER_SEPARATOR, x, y, w);
     }
 
     /** The vanilla footer separator (dark line over a light line), top row at {@code y}. */
     public void footerSeparator(int x, int y, int w) {
-        separator(inWorld() ? Screen.INWORLD_FOOTER_SEPARATOR : Screen.FOOTER_SEPARATOR, x, y, w);
+        separator(inWorld() ? INWORLD_FOOTER_SEPARATOR : Screen.FOOTER_SEPARATOR, x, y, w);
     }
 
     private void separator(Identifier id, int x, int y, int w) {

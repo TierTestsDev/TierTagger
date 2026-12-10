@@ -72,7 +72,9 @@ public final class TierSearchField extends TierWidget {
         } else {
             gfx.cross(x + w - 11, y + 7, isHovered() && overClear(mouseX) ? Palette.TEXT : Palette.TEXT_DARK_GRAY);
         }
-        //? if >=26.1 {
+        //? if >=26.4 {
+        /*box.extractRenderState(gfx.raw());
+        *///?} else if >=26.1 {
         box.extractRenderState(gfx.raw(), mouseX, mouseY, delta);
         //?} else
         /*box.render(gfx.raw(), mouseX, mouseY, delta);*/

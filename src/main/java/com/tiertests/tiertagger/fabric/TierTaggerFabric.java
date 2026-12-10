@@ -61,7 +61,9 @@ public final class TierTaggerFabric implements ClientModInitializer {
                         }))));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> TierTaggerClient.onDisconnect());
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> TierTaggerClient.shutdown());
-        //? if >=1.21.6 {
+        //? if >=26.4 {
+        /*HudElementRegistry.addLast(TierTaggerClient.id("lookup"), graphics -> LookupHud.render(new Gfx(graphics)));
+        *///?} else if >=1.21.6 {
         HudElementRegistry.addLast(TierTaggerClient.id("lookup"), (graphics, tracker) -> LookupHud.render(new Gfx(graphics)));
         //?} else
         /*HudRenderCallback.EVENT.register((graphics, tracker) -> LookupHud.render(new Gfx(graphics)));*/

@@ -37,6 +37,7 @@ stonecutter {
         mc("26.1", "fabric")
         mc("26.2", "fabric")
         mc("26.3", "fabric")
+        mc("26.4", "fabric")
         vcsVersion = "26.3-fabric"
     }
 }

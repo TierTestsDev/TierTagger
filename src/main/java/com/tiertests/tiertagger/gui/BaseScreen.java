@@ -88,6 +88,9 @@ public abstract class BaseScreen extends Screen {
     }
 
     protected void playClick() {
+        //? if >=26.4 {
+        /*Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
+        *///?} else
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }
 
@@ -152,7 +155,14 @@ public abstract class BaseScreen extends Screen {
         gfx.endOverlay();
     }
 
-    //? if >=26.1 {
+    //? if >=26.4 {
+    /*@Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        beginFrame();
+        super.extractRenderState(graphics);
+        drawForeground(new Gfx(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+    }
+    *///?} else if >=26.1 {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         beginFrame();
@@ -168,7 +178,13 @@ public abstract class BaseScreen extends Screen {
     }
     *///?}
 
-    //? if >=26.1 {
+    //? if >=26.4 {
+    /*@Override
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        paintBackground(new Gfx(graphics));
+    }
+    *///?} else if >=26.1 {
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractBackground(graphics, mouseX, mouseY, delta);

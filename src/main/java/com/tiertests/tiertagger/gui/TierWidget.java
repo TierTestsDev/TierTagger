@@ -52,6 +52,11 @@ public abstract class TierWidget extends AbstractWidget {
         tip = text;
     }
 
+    /** Shows or hides the widget. Minecraft 26.4 made {@code visible} protected. */
+    public void setShown(boolean shown) {
+        visible = shown;
+    }
+
     /** True when the pointer is inside the widget's box, whether or not it is enabled. */
     public boolean contains(double x, double y) {
         return visible && x >= getX() && y >= getY() && x < getX() + getWidth() && y < getY() + getHeight();
@@ -112,7 +117,12 @@ public abstract class TierWidget extends AbstractWidget {
         return active && contains(x, y) && mouseScroll(x, y, vertical);
     }
 
-    //? if >=26.1 {
+    //? if >=26.4 {
+    /*@Override
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        draw(new Gfx(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+    }
+    *///?} else if >=26.1 {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         draw(new Gfx(graphics), mouseX, mouseY, delta);

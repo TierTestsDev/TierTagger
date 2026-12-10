@@ -32,7 +32,7 @@ Supported tier lists:
 
 | Loader | Minecraft |
 |---|---|
-| Fabric | 1.21 to 1.21.11, 26.1, 26.2, 26.3 |
+| Fabric | 1.21 to 1.21.11, 26.1, 26.2, 26.3, 26.4 |
 | Forge | 1.8.9 |
 | [Ornithe](https://ornithemc.net) (Fabric for old versions) | 1.8.9 |
 
@@ -101,7 +101,7 @@ Extend `TierList` in `core/src/main/java/.../core/source`, then register it in `
 
 ```sh
 ./gradlew :core:test
-./gradlew :26.3-fabric:runClientGameTest
+./gradlew :26.4-fabric:runClientGameTest
 ```
 
 The client game test starts the game, creates a world and saves screenshots of the settings screen, the player search, tag rendering and the lookup popup.
